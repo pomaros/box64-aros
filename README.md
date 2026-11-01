@@ -15,7 +15,8 @@ rows W-XLT and W-CPU and `docs/desktop/box64ec-patched-build-evidence.json`.
 
 ## Building
 
-Apply the series with `git am` on a detached worktree of the pinned commit,
+Apply the series with `git am --keep-cr` (upstream mixes CRLF and LF) on a
+detached worktree of the pinned commit,
 then build the ARM64EC DLL as described in wincompat-aros
 `docs/desktop/BOX64EC-BUILD.md` (LLVM-MinGW 20261020, `-DNOBOX64=ON
 -DARM64EC=ON -DARM64=ON -DARM_DYNAREC=OFF`). Record the replayed tree and the

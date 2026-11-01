@@ -1,0 +1,99 @@
+From feed1d0a3c255cc290fe766a4c87d6ac978d90a8 Mon Sep 17 00:00:00 2001
+From: John KNIPPER <code@jkn.me>
+Date: Sun, 1 Nov 2026 23:20:38 +0100
+Subject: [PATCH] emu: use 64-bit builtins and shifts for 64-bit bit operations
+
+Under LLP64 (the Windows ARM64EC build), long is 32 bits. POPCNT and LZCNT
+with REX.W counted only the low 32 bits through __builtin_popcountl and
+__builtin_clzl, and the 64-bit ROL, ROR and RORX masks built with 1L << cnt
+were undefined for counts of 32 and above. Use the long long builtins and
+1ULL so the interpreter computes the full 64-bit results on every host.
+---
+ src/emu/x64primop.c       | 4 ++--
+ src/emu/x64run66f30f.c    | 4 ++--
+ src/emu/x64runavxf20f3a.c | 2 +-
+ src/emu/x64runf30f.c      | 4 ++--
+ 4 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/src/emu/x64primop.c b/src/emu/x64primop.c
+index 44e8e18..b61131f 100644
+--- a/src/emu/x64primop.c
++++ b/src/emu/x64primop.c
+@@ -880,7 +880,7 @@ uint64_t rol64(x64emu_t *emu, uint64_t d, uint8_t s)
+ 
+ 	if(!BOX64ENV(cputype)) CONDITIONAL_SET_FLAG(XOR2(d>>62), F_OF);
+ 	if((cnt = s % 64) != 0) {
+-	d = (d << cnt) + ((d >> (64 - cnt)) & ((1L << cnt) - 1));
++	d = (d << cnt) + ((d >> (64 - cnt)) & ((1ULL << cnt) - 1));
+ 	}
+ 
+ 	if(BOX64ENV(cputype)) CONDITIONAL_SET_FLAG((d + (d >> 63)) & 1, F_OF);
+@@ -971,7 +971,7 @@ uint64_t ror64(x64emu_t *emu, uint64_t d, uint8_t s)
+ 	if(!BOX64ENV(cputype)) CONDITIONAL_SET_FLAG(((d >> 63)^d)&1, F_OF);
+ 
+ 	if((cnt = s % 64) != 0) {
+-		d = (d << (64 - cnt)) + ((d >> (cnt)) & ((1L << (64 - cnt)) - 1L));
++		d = (d << (64 - cnt)) + ((d >> (cnt)) & ((1ULL << (64 - cnt)) - 1ULL));
+ 	}
+ 
+ 	if(BOX64ENV(cputype)) CONDITIONAL_SET_FLAG(XOR2(d >> 62), F_OF);
+diff --git a/src/emu/x64run66f30f.c b/src/emu/x64run66f30f.c
+index bd6d3d3..9ef5f81 100644
+--- a/src/emu/x64run66f30f.c
++++ b/src/emu/x64run66f30f.c
+@@ -61,7 +61,7 @@ uintptr_t Run66F30F(x64emu_t *emu, rex_t rex, uintptr_t addr)
+         GETEW(0);
+         GETGW;
+         if(rex.w)
+-            GD->q[0] = __builtin_popcountl(ED->q[0]);
++            GD->q[0] = __builtin_popcountll(ED->q[0]);
+         else
+             GD->word[0] = __builtin_popcount(ED->word[0]);
+         RESET_FLAGS(emu);
+@@ -118,7 +118,7 @@ uintptr_t Run66F30F(x64emu_t *emu, rex_t rex, uintptr_t addr)
+         GETGW;
+         if(rex.w) {
+             tmp64u = ED->q[0];
+-            tmp8u = (tmp64u)?__builtin_clzl(tmp64u):64;
++            tmp8u = (tmp64u)?__builtin_clzll(tmp64u):64;
+             CONDITIONAL_SET_FLAG(tmp8u==0, F_ZF);
+             CONDITIONAL_SET_FLAG(tmp8u==64, F_CF);
+             GD->q[0] = tmp8u;
+diff --git a/src/emu/x64runavxf20f3a.c b/src/emu/x64runavxf20f3a.c
+index e53c8fb..17426d0 100644
+--- a/src/emu/x64runavxf20f3a.c
++++ b/src/emu/x64runavxf20f3a.c
+@@ -65,7 +65,7 @@ uintptr_t RunAVX_F20F3A(x64emu_t *emu, vex_t vex, uintptr_t addr, int *step)
+             u8 = F8;
+             if(rex.w) {
+                 u8 &= 0x3f;
+-                GD->q[0] = (ED->q[0] << (64 - u8)) + ((ED->q[0] >> (u8)) & ((1L << (64 - u8)) - 1L));
++                GD->q[0] = (ED->q[0] << (64 - u8)) + ((ED->q[0] >> (u8)) & ((1ULL << (64 - u8)) - 1ULL));
+             } else {
+                 u8 &= 0x1f;
+                 GD->q[0] = (ED->dword[0] << (32 - u8)) + ((ED->dword[0] >> (u8)) & ((1 << (32 - u8)) - 1));
+diff --git a/src/emu/x64runf30f.c b/src/emu/x64runf30f.c
+index cc678f8..2bcb837 100644
+--- a/src/emu/x64runf30f.c
++++ b/src/emu/x64runf30f.c
+@@ -459,7 +459,7 @@ uintptr_t RunF30F(x64emu_t *emu, rex_t rex, uintptr_t addr, int* step)
+         GETED(0);
+         GETGD;
+         if(rex.w)
+-            GD->q[0] = __builtin_popcountl(ED->q[0]);
++            GD->q[0] = __builtin_popcountll(ED->q[0]);
+         else
+             GD->q[0] = __builtin_popcount(ED->dword[0]);
+         RESET_FLAGS(emu);
+@@ -516,7 +516,7 @@ uintptr_t RunF30F(x64emu_t *emu, rex_t rex, uintptr_t addr, int* step)
+         GETGD;
+         if(rex.w) {
+             tmp64u = ED->q[0];
+-            tmp8u = (tmp64u)?__builtin_clzl(tmp64u):64;
++            tmp8u = (tmp64u)?__builtin_clzll(tmp64u):64;
+             CONDITIONAL_SET_FLAG(tmp8u==0, F_ZF);
+             CONDITIONAL_SET_FLAG(tmp8u==64, F_CF);
+         } else {
+-- 
+2.54.0 (Apple Git-157)
+

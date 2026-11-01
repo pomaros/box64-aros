@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "source": {
+    "name": "box64",
+    "url": "https://github.com/ptitSeb/box64.git",
+    "ref": "main",
+    "commit": "e86a766cbe1e147fd90ff8248e2bf9beb007ff8e",
+    "local_path": "../references/box64-wincompat",
+    "purpose": "Box64EC C interpreter (ARM64EC PE DLL) used as the x64 translator for Windows on AROS"
+  },
+  "patch_series": "patches/series"
+}

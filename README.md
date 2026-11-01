@@ -1,0 +1,28 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 John Knipper -->
+
+# Box64 for AROS
+
+Private downstream patch queue for the Box64EC translator used by Windows x64
+programs on AArch64 AROS. Upstream Box64 is cloned separately and pinned in
+[upstream.lock.json](upstream.lock.json); this repository holds only our
+ordered changes in [patches/series](patches/series). Box64 is MIT licensed;
+each patch keeps upstream's notices.
+
+The program plan, acceptance and runtime evidence live in
+[wincompat-aros](https://github.com/pomaros/wincompat-aros): see its roadmap
+rows W-XLT and W-CPU and `docs/desktop/box64ec-patched-build-evidence.json`.
+
+## Building
+
+Apply the series with `git am` on a detached worktree of the pinned commit,
+then build the ARM64EC DLL as described in wincompat-aros
+`docs/desktop/BOX64EC-BUILD.md` (LLVM-MinGW 20261020, `-DNOBOX64=ON
+-DARM64EC=ON -DARM64=ON -DARM_DYNAREC=OFF`). Record the replayed tree and the
+DLL hash in the build evidence before using it in a runtime gate.
+
+## Patches
+
+| Patch | Change | Upstream status |
+|---|---|---|
+| 0001 | POPCNT/LZCNT with REX.W and 64-bit ROL/ROR/RORX used `long` builtins and `1L <<`, which are 32 bits under LLP64 (the Windows ARM64EC build). Uses `long long`/`1ULL`. Found by the W-CPU workload. | Generic upstream candidate; not submitted (needs John's go-ahead) |

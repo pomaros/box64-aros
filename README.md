@@ -24,6 +24,9 @@ DLL hash in the build evidence before using it in a runtime gate.
 
 ## Patches
 
-| Patch | Change | Upstream status |
+| Patch | Change | Bug |
 |---|---|---|
-| 0001 | POPCNT/LZCNT with REX.W and 64-bit ROL/ROR/RORX used `long` builtins and `1L <<`, which are 32 bits under LLP64 (the Windows ARM64EC build). Uses `long long`/`1ULL`. Found by the W-CPU workload. | Generic upstream candidate; not submitted (needs John's go-ahead) |
+| 0001 | POPCNT/LZCNT with REX.W and 64-bit ROL/ROR/RORX used `long` builtins and `1L <<`, which are 32 bits under LLP64 (the Windows ARM64EC build). Uses `long long`/`1ULL`. Found by the W-CPU workload. | [B64-1](docs/BUGS.md#b64-1-64-bit-bit-operations-truncated-on-llp64-builds) |
+
+Upstream defects we fix are listed in [docs/BUGS.md](docs/BUGS.md). Box64
+refuses AI-generated pull requests, so nothing is submitted there.

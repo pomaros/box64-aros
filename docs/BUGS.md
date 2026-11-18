@@ -13,6 +13,8 @@ check each entry: drop our patch if upstream fixed the defect.
 | ID | Defect | Fixed by | Present upstream |
 |---|---|---|---|
 | B64-1 | 64-bit bit operations truncated on LLP64 builds | [0001](../patches/0001-emu-64-bit-builtins-and-shifts-for-llp64.patch) | yes, main 22f67f2 (2026-11-01) |
+| B64-2 | The WOW64 interpreter discards the Windows thread's FS base | [0002](../patches/0002-emu-preserve-wow64-thread-fs-base.patch) | observed at pinned e86a766 |
+| B64-3 | An external build directory stamps an unrelated Git revision into the DLL | [0003](../patches/0003-build-identify-the-source-revision.patch) | observed at pinned e86a766 |
 
 ## B64-1: 64-bit bit operations truncated on LLP64 builds
 
@@ -36,3 +38,21 @@ returns 17 instead of 33; `lzcnt` of `0x0000100000000000` is wrong; `rol rax,
 wincompat-aros W-CPU workload (`tests/w-con/cpu.h`).
 
 Fix: `__builtin_popcountll`, `__builtin_clzll` and `1ULL` at the seven sites.
+
+## B64-2 — WOW64 interpreter loses the thread's FS base
+
+The Windows CPU entry records the current 32-bit thread's environment block
+in the emulator. During an FS override the interpreter called the Linux
+selector lookup. Its Windows implementation returned NULL. On both ARM64
+Linux and installed AROS the process logged repeated GetSegmentBase errors
+before the user32 loader test completed. Preserving the FS base gives the
+same i386 program a successful LoadLibrary, normal output and exit zero
+on both hosts with BOX64_DYNAREC=0. Three M1 launches also drained the
+native workers, sockets and synchronization contexts.
+
+## B64-3 — Incorrect source revision in an out-of-tree build
+
+CMake ran git rev-parse in the build directory. When that directory belonged
+to another checkout the DLL banner identified the enclosing project. Running
+both header-generation recipes in the Box64 source directory gives the
+expected revision when building out of tree.

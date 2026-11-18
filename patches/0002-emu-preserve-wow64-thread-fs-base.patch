@@ -1,0 +1,24 @@
+From 40677cd5723b84092c5f4349bc65e8c1e4e84dc6 Mon Sep 17 00:00:00 2001
+From: John KNIPPER <code@jkn.me>
+Date: Wed, 18 Nov 2026 01:19:26 +0100
+Subject: [PATCH] emu: use the Wine thread's FS base in the WOW64 interpreter
+
+The WOW64 entry point fills the emulator's FS base from the thread context. Preserve it in the interpreter as the ARM64EC build does. Looking up the selector through the Linux path returned NULL on Wine and prevented x86 initialization.
+---
+ src/emu/x64emu.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/src/emu/x64emu.c b/src/emu/x64emu.c
+index 16c3217..b45221e 100644
+--- a/src/emu/x64emu.c
++++ b/src/emu/x64emu.c
+@@ -1686,6 +1686,9 @@ uintptr_t GetSegmentBaseEmu(x64emu_t* emu, int seg)
+ #ifdef BOX64EC
+     if (seg == _GS)
+         return emu->win64_teb;
++#endif
++#ifdef _WIN32
++    /* Both Wine CPU modules set FS from the current WOW64 thread context. */
+     if (seg == _FS)
+         return emu->segs_offs[_FS];
+ #endif

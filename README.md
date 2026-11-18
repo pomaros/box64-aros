@@ -27,6 +27,8 @@ DLL hash in the build evidence before using it in a runtime gate.
 | Patch | Change | Bug |
 |---|---|---|
 | 0001 | POPCNT/LZCNT with REX.W and 64-bit ROL/ROR/RORX used `long` builtins and `1L <<`, which are 32 bits under LLP64 (the Windows ARM64EC build). Uses `long long`/`1ULL`. Found by the W-CPU workload. | [B64-1](docs/BUGS.md#b64-1-64-bit-bit-operations-truncated-on-llp64-builds) |
+| 0002 | Retain the Windows FS base for i386 Wine programs running with the interpreter. | [B64-2](docs/BUGS.md#b64-2--wow64-interpreter-loses-the-threads-fs-base) |
+| 0003 | Record the Box64 source revision in out-of-tree builds. | [B64-3](docs/BUGS.md#b64-3--incorrect-source-revision-in-an-out-of-tree-build) |
 
 Upstream defects we fix are listed in [docs/BUGS.md](docs/BUGS.md). Box64
 refuses AI-generated pull requests, so nothing is submitted there.

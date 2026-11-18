@@ -1,0 +1,28 @@
+From ad12a360a1cf0fdf18cff164226a018de33e8282 Mon Sep 17 00:00:00 2001
+From: John KNIPPER <code@jkn.me>
+Date: Wed, 18 Nov 2026 01:19:26 +0100
+Subject: [PATCH] build: identify the source revision in out-of-tree builds
+
+---
+ CMakeLists.txt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 84ef537..d830c40 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -1327,12 +1327,14 @@ set_source_files_properties(${OS_LINUX_SRC} ${ELFLOADER_SRC} ${INTERPRETER} ${WR
+ # creates git_head.h
+ if(DYNAREC)
+     add_custom_command(
++        WORKING_DIRECTORY "${BOX64_ROOT}"
+         OUTPUT "${BOX64_ROOT}/src/git_head.h"
+         COMMAND sh -c "echo \\\#define GITREV \\\"$(git rev-parse --short HEAD)\\\">\"${BOX64_ROOT}/src/git_head.h\""
+         DEPENDS ${DYNAREC_SRC} ${DYNAREC_ASM} ${DYNAREC_PASS} ${ELFLOADER_SRC} ${INTERPRETER} ${WRAPPEDS} ${WRAPPEDS32} ${WRAPPEDS_HEAD} ${WRAPPEDS32_HEAD}
+         VERBATIM)
+ else()
+     add_custom_command(
++        WORKING_DIRECTORY "${BOX64_ROOT}"
+         OUTPUT "${BOX64_ROOT}/src/git_head.h"
+         COMMAND sh -c "echo \\\#define GITREV \\\"$(git rev-parse --short HEAD)\\\">\"${BOX64_ROOT}/src/git_head.h\""
+         DEPENDS ${ELFLOADER_SRC} ${INTERPRETER} ${WRAPPEDS} ${WRAPPEDS32} ${WRAPPEDS_HEAD} ${WRAPPEDS32_HEAD}

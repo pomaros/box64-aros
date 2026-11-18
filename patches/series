@@ -1,1 +1,3 @@
 0001-emu-64-bit-builtins-and-shifts-for-llp64.patch
+0002-emu-preserve-wow64-thread-fs-base.patch
+0003-build-identify-the-source-revision.patch

@@ -3,7 +3,7 @@
 
 # Box64 for AROS
 
-Private downstream patch queue for the Box64EC translator used by Windows x64
+Downstream patch queue for the Box64EC translator used by Windows x64
 programs on AArch64 AROS. Upstream Box64 is cloned separately and pinned in
 [upstream.lock.json](upstream.lock.json); this repository holds only our
 ordered changes in [patches/series](patches/series). Box64 is MIT licensed;
@@ -32,3 +32,8 @@ DLL hash in the build evidence before using it in a runtime gate.
 
 Upstream defects we fix are listed in [docs/BUGS.md](docs/BUGS.md). Box64
 refuses AI-generated pull requests, so nothing is submitted there.
+
+## License
+
+Documentation and tooling use [MIT](LICENSE). The patches change Box64, which is
+MIT licensed as well, and keep its copyright notices.
